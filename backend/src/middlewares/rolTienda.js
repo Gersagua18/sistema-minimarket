@@ -15,5 +15,7 @@ function requiereRol(...roles) {
 
 const administrar = requiereRol('Propietario', 'Administrador');
 const vender = requiereRol('Propietario', 'Administrador', 'Cajero');
+const reponer = requiereRol('Propietario', 'Administrador', 'Reposicion');
+const miembro = requiereRol('Propietario', 'Administrador', 'Cajero', 'Reposicion');
 
-module.exports = { administrar, vender };
+module.exports = { administrar, vender, reponer, miembro };
