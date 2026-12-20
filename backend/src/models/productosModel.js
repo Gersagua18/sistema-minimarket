@@ -81,10 +81,18 @@ const actualizar = async (idProducto, idTienda, data) => {
     await validarProducto(idTienda, data);
     const { nombre, descripcion, codigo, precio, id_categoria, id_anaquel, estado } = data;
     return pool.query(
-        `UPDATE productos SET nombre=$1, descripcion=$2, codigo=$3, precio=$4,
-            id_categoria=$5, id_anaquel=$6, estado=COALESCE($7, estado), updated_at=NOW()
+        `UPDATE productos SET
+            nombre=COALESCE($1, nombre),
+            descripcion=COALESCE($2, descripcion),
+            codigo=COALESCE($3, codigo),
+            precio=COALESCE($4, precio),
+            id_categoria=COALESCE($5, id_categoria),
+            id_anaquel=COALESCE($6, id_anaquel),
+            estado=COALESCE($7, estado),
+            updated_at=NOW()
          WHERE id_producto=$8 AND id_tienda=$9 RETURNING *`,
-        [nombre, descripcion, codigo, precio, id_categoria, id_anaquel, estado, idProducto, idTienda]
+        [nombre ?? null, descripcion ?? null, codigo ?? null, precio ?? null,
+         id_categoria ?? null, id_anaquel ?? null, estado ?? null, idProducto, idTienda]
     );
 };
 
