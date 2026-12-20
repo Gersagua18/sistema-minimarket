@@ -1,0 +1,388 @@
+{
+  "info": {
+    "name": "UNAM-Calidad-Minimarket",
+    "_postman_id": "9f2a8b10-4c6e-4c11-9d01-202612200001",
+    "description": "Colección de pruebas de integración automatizada (Práctica 4 · Calidad de Software Unidad II) para Mercalink v3. Ejecutar sobre minimarket_calidad_test recién inicializado con setup_entorno_calidad.ps1.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Health Check API (GET /)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP es 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Mensaje de API activa presente', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.mensaje).to.eql('API funcionando Correctamente');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/"
+      }
+    },
+    {
+      "name": "02. Listar tiendas multitienda (GET /api/tiendas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP es 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Contiene minimarket-central y minimarket-norte', function () {",
+              "    const json = pm.response.json();",
+              "    const slugs = (json.data || []).map(t => t.slug);",
+              "    pm.expect(slugs).to.include('minimarket-central');",
+              "    pm.expect(slugs).to.include('minimarket-norte');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/tiendas"
+      }
+    },
+    {
+      "name": "03. Login Admin Tienda 1 (POST /api/auth/tienda/login)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login Admin T1 devuelve 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('JWT no vacio y tienda correcta', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.data.access_token).to.be.a('string').and.not.empty;",
+              "    pm.expect(json.data.usuario.tienda_slug).to.eql('minimarket-central');",
+              "    pm.environment.set('token_t1', json.data.access_token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"slug\": \"minimarket-central\",\n  \"email\": \"admin.t1@lab.mercalink.test\",\n  \"password\": \"{{lab_password}}\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/tienda/login"
+      }
+    },
+    {
+      "name": "04. Login Cajero Tienda 1 (POST /api/auth/tienda/login)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login Cajero T1 devuelve 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('JWT de cajero generado y rol Cajero', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.data.access_token).to.be.a('string').and.not.empty;",
+              "    pm.expect(json.data.usuario.rol_tienda).to.eql('Cajero');",
+              "    pm.environment.set('token_cajero_t1', json.data.access_token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"slug\": \"minimarket-central\",\n  \"email\": \"cajero.t1@lab.mercalink.test\",\n  \"password\": \"{{lab_password}}\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/tienda/login"
+      }
+    },
+    {
+      "name": "05. Login Admin Tienda 2 (POST /api/auth/tienda/login)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Login Admin T2 devuelve 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('JWT de Tienda 2 generado', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.data.access_token).to.be.a('string').and.not.empty;",
+              "    pm.expect(json.data.usuario.tienda_slug).to.eql('minimarket-norte');",
+              "    pm.environment.set('token_t2', json.data.access_token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"slug\": \"minimarket-norte\",\n  \"email\": \"admin.t2@lab.mercalink.test\",\n  \"password\": \"{{lab_password}}\"\n}"
+        },
+        "url": "{{base_url}}/api/auth/tienda/login"
+      }
+    },
+    {
+      "name": "06. Catalogo Tienda 1 y verificacion CP06 / inactivo (GET /productos)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status HTTP es 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('Producto LAB-T1-CP06 tiene stock inicial 3', function () {",
+              "    const items = pm.response.json().data || [];",
+              "    const cp06 = items.find(p => p.codigo === 'LAB-T1-CP06');",
+              "    pm.expect(cp06).to.be.an('object');",
+              "    pm.expect(Number(cp06.stock_actual)).to.eql(3);",
+              "    pm.environment.set('cp06_product_id', String(cp06.id_producto));",
+              "});",
+              "pm.test('Producto inactivo LAB-T1-INA no aparece en catalogo publico', function () {",
+              "    const items = pm.response.json().data || [];",
+              "    const inactivo = items.find(p => p.codigo === 'LAB-T1-INA');",
+              "    pm.expect(inactivo).to.eql(undefined);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/tiendas/{{store_id_1}}/productos"
+      }
+    },
+    {
+      "name": "07. CP06-B: Venta superior al stock limite 4 (POST /ventas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rechaza cantidad 4 con stock 3 (HTTP 409)', function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "pm.test('Mensaje informa stock insuficiente', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(String(json.message || json.mensaje || '')).to.include('Stock insuficiente');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token_cajero_t1}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [{ \"id_producto\": {{cp06_product_id}}, \"cantidad\": 4 }],\n  \"metodo_pago\": \"Efectivo\"\n}"
+        },
+        "url": "{{base_url}}/api/tiendas/{{store_id_1}}/ventas"
+      }
+    },
+    {
+      "name": "08. CP06-C (OBS-01): Venta superior al stock limite 5 (POST /ventas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Rechaza cantidad 5 con stock 3 (HTTP 409)', function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "pm.test('Respuesta marcada como error de negocio', function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.success).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token_cajero_t1}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [{ \"id_producto\": {{cp06_product_id}}, \"cantidad\": 5 }],\n  \"metodo_pago\": \"Efectivo\"\n}"
+        },
+        "url": "{{base_url}}/api/tiendas/{{store_id_1}}/ventas"
+      }
+    },
+    {
+      "name": "09. CP06-A: Venta igual al stock limite 3 (POST /ventas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Aprueba venta exacta de 3 unidades (HTTP 201)', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test('Calcula total exacto 15.93 y emite boleta B001-', function () {",
+              "    const data = pm.response.json().data;",
+              "    pm.expect(data.subtotal).to.eql('13.50');",
+              "    pm.expect(data.igv).to.eql('2.43');",
+              "    pm.expect(data.total).to.eql('15.93');",
+              "    pm.expect(data.boleta.numero).to.include('B001-');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token_cajero_t1}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [{ \"id_producto\": {{cp06_product_id}}, \"cantidad\": 3 }],\n  \"metodo_pago\": \"Efectivo\"\n}"
+        },
+        "url": "{{base_url}}/api/tiendas/{{store_id_1}}/ventas"
+      }
+    },
+    {
+      "name": "10. Seguridad Rol: Cajero bloqueado al crear producto (POST /productos)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Cajero recibe HTTP 403 en ruta administrativa', function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token_cajero_t1}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"codigo\": \"PM-NOAUTH\",\n  \"nombre\": \"Intento Cajero\",\n  \"precio\": 1.00,\n  \"id_categoria\": 1\n}"
+        },
+        "url": "{{base_url}}/api/tiendas/{{store_id_1}}/productos"
+      }
+    },
+    {
+      "name": "11. Seguridad Multitienda DEF-02: Admin T1 bloqueado en usuarios T2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Admin de Tienda 1 recibe HTTP 403 en /api/tiendas/2/usuarios', function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_t1}}" }
+        ],
+        "url": "{{base_url}}/api/tiendas/{{store_id_2}}/usuarios"
+      }
+    },
+    {
+      "name": "12. Seguridad Multitienda DEF-03: Admin T1 bloqueado en dashboard T2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Admin de Tienda 1 recibe HTTP 403 en /api/tiendas/2/dashboard/admin', function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_t1}}" }
+        ],
+        "url": "{{base_url}}/api/tiendas/{{store_id_2}}/dashboard/admin"
+      }
+    },
+    {
+      "name": "13. Seguridad Sin Token: Ruta protegida /gestion devuelve 401",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Sin token JWT devuelve HTTP 401', function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/tiendas/{{store_id_1}}/productos/gestion"
+      }
+    }
+  ]
+}
