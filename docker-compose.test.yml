@@ -1,0 +1,16 @@
+services:
+  postgres-calidad:
+    image: postgres:18
+    container_name: mercalink_postgres_calidad
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: calidad_postgres_local
+      POSTGRES_DB: minimarket_calidad_test
+      TZ: America/Lima
+    ports:
+      - "55433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d minimarket_calidad_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
