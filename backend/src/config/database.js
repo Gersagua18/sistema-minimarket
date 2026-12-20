@@ -8,7 +8,7 @@ const pool=new Pool({
     port: process.env.DB_PORT
 });
 
-pool.connect()
+pool.query('SELECT 1')
     .then(()=>{
         console.log("Conexion a PostgreSQL exitosa")
     })

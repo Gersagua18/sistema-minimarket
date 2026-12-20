@@ -67,7 +67,7 @@ export class GestionarProductosComponent implements OnInit {
 
   cargarDatos() {
     this.loading = true;
-    this.productosService.listarProductos(this.searchTerm).subscribe(prods => {
+    this.productosService.listarParaGestion(this.searchTerm).subscribe(prods => {
       this.productos = prods;
       this.loading = false; this.cdr.detectChanges();
     });
@@ -142,5 +142,3 @@ export class GestionarProductosComponent implements OnInit {
     return 'Óptimo';
   }
 }
-
-

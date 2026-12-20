@@ -177,16 +177,6 @@ const loginTienda=async({slug, email, password, ip_address, user_agent, disposit
     }
 
     // 4. Verificar que el usuario pertenece a esta tienda
-    const { Pool } = require('pg');
-    const pool = new Pool({
-        host: 'localhost',
-        user: 'postgres',
-        password: 'ADMIN',
-        database: 'minimarket_db',
-        port: 5432
-    }); // O usar db_schema pool
-    
-    // Mejor usar el config centralizado
     const db = require('../config/database');
     const relacionRes = await db.query(
         `SELECT rol_tienda, activo FROM tienda_usuario WHERE id_tienda=$1 AND id_usuario=$2`,

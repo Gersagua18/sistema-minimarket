@@ -63,18 +63,17 @@ export class GestionarAnaquelesComponent implements OnInit {
   saveAnaquel() {
     if (this.anaquelForm.invalid) return;
     
-    if (this.isEditing && this.currentAnaquelId) {
-      this.anaquelesService.actualizarAnaquel(this.currentAnaquelId, this.anaquelForm.value).subscribe(() => {
+    const datos = this.anaquelForm.value;
+    const guardar = this.currentAnaquelId
+      ? this.anaquelesService.actualizarAnaquel(this.currentAnaquelId, datos)
+      : this.anaquelesService.crearAnaquel(datos);
+
+    guardar.subscribe({
+      next: () => {
         this.modalRef?.close();
         this.cargarDatos();
-      });
-    } else {
-      this.anaquelesService.crearAnaquel(this.anaquelForm.value).subscribe(() => {
-        this.modalRef?.close();
-        this.cargarDatos();
-      });
-    }
+      },
+      error: err => alert(err.error?.mensaje || err.error?.message || 'No se pudo guardar el anaquel')
+    });
   }
 }
-
-

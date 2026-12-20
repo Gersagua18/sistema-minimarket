@@ -3,9 +3,12 @@ const router=express.Router({mergeParams:true});
 const protegerRuta=require('../middlewares/authMiddleware');
 const ctrl=require('../controllers/ventasController');
 
-router.post('/', protegerRuta, ctrl.registrar);
-router.get('/', protegerRuta, ctrl.listar);
-router.get('/hoy', protegerRuta, ctrl.ventasHoy);
-router.get('/:id', protegerRuta, ctrl.detalle);
+const { vender } = require('../middlewares/rolTienda');
+
+router.use(protegerRuta, vender);
+router.post('/', ctrl.registrar);
+router.get('/', ctrl.listar);
+router.get('/hoy', ctrl.ventasHoy);
+router.get('/:id', ctrl.detalle);
 
 module.exports=router;

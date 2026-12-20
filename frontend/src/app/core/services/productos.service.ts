@@ -27,6 +27,11 @@ export class ProductosService {
       .pipe(map(res => res.data));
   }
 
+  listarParaGestion(search: string): Observable<Producto[]> {
+    return this.http.get<ApiResponse<Producto[]>>(this.apiUrl + '/gestion', { params: { search } })
+      .pipe(map(res => res.data));
+  }
+
   obtenerProducto(id: number): Observable<Producto> {
     return this.http.get<ApiResponse<Producto>>(`${this.apiUrl}/${id}`)
       .pipe(map(res => res.data));

@@ -48,7 +48,7 @@
                   <i class="bi bi-box-seam text-secondary fs-5"></i>
                 </div>
                 <div>
-                  <div class="fw-medium text-dark mb-0 lh-1">{{ prod.nombre }}</div>
+                  <div class="fw-medium text-dark mb-0 lh-1">{{ prod.nombre }} <small *ngIf="!prod.estado" class="badge bg-secondary">Inactivo</small></div>
                   <small class="text-muted font-monospace">{{ prod.codigo }}</small>
                 </div>
               </div>
@@ -191,4 +191,3 @@
     </div>
   </div>
 </ng-template>
-
