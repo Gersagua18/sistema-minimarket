@@ -6,7 +6,7 @@ Estado: borrador para revisión de Gersael. No es una evaluación oficial ni acr
 
 ## 1. Alcance y línea base
 
-Se inspeccionó el árbol y archivos seleccionados de la rama `unidad-1/version-2` (commit `d664f1ded73920b4e71c0f5ea7fc7624ab19ad2e`). El código activo es Angular + Express + PostgreSQL. El prototipo histórico de React en `documentacion/prototipo/` queda fuera. Se contrastó selectivamente con `main` (`64a15b53804f3ef996b147a14943db4c852ec586`), que no debe confundirse con v3. No se ejecutaron pruebas. Los documentos PDF del repositorio fueron localizados por nombre, pero su contenido no pudo inspeccionarse en esta sesión.
+Se inspeccionó el árbol y archivos seleccionados de la rama `unidad-1/version-2` (commit `d664f1ded73920b4e71c0f5ea7fc7624ab19ad2e`). El código activo es Angular + Express + PostgreSQL. El prototipo histórico de React en `documentacion/prototipo/` queda fuera. Se contrastó selectivamente con `main` (`64a15b53804f3ef996b147a14943db4c852ec586`), que no debe confundirse con v3. No se ejecutaron pruebas. En una segunda revisión se inspeccionaron los documentos del RAR entregado por el equipo: SRS 2 §§7–8, CU 2 §4, SDD 2 §10, documento integral §5.3 y D.11, práctica 1, extracto CMMI, PLAN_PROYECTO_FINAL.md, PLAN_FASE_2.md, REGISTRO_PSP.md, VERSION_2_UNIDAD_I.md y VERIFICACION_T01.md. El plan confirma v1=main, v2=d664f1d, v3 aún no acreditada. Las fuentes locales se citan por ruta relativa al paquete original; no se publican datos sensibles.
 
 ## 2. Metas específicas seleccionadas
 
@@ -35,12 +35,12 @@ Resumen operativo de metas (paráfrasis para trabajo académico; cotejar nomencl
 
 | Área | Práctica candidata | Situación actual | Evidencia | Brecha | Acción |
 |---|---|---|---|---|---|
-| REQM | SP 1.4, trazabilidad bidireccional | SRS, SDD y CU localizados por nombre; código organizado por módulos | `documentacion/ESPECIFICACIÓN DE REQUISITOS DE SOFTWARE - SRS 2.pdf`; `backend/src/app.js` | Vínculos de los 25 requisitos no comprobados | Obtener SRS/SDD/CU y completar T03 con IDs originales. |
-| PP | SP 2.7, establecer plan | Guía externa asigna tareas y estimaciones; no se encontró plan TSP en los árboles examinados | Guía Mayerling, secciones 1–2 | Plan y compromisos efectivos no verificables | Consolidar cronograma, dependencias, entregables y estimados por responsable. |
-| PMC | SP 1.1, monitorear parámetros | No se localizaron registros PSP/TSP de avance | Árbol de v2 y main; guía, sección 3 | No se puede calcular desviación real | Registrar sesiones reales y aplicar seguimiento 0/100. |
+| REQM | SP 1.4, trazabilidad bidireccional | SRS §§7–8 define 15 RF y 10 RNF; SDD §10 y documento integral §5.3 contienen trazabilidad con discrepancias | `documentacion/ESPECIFICACIÓN DE REQUISITOS DE SOFTWARE - SRS 2.pdf`; `backend/src/app.js` | SDD renumera RF06–RF15 respecto a SRS; RNF09 difiere entre SRS e integral; T03 ya traza 25/25 documentalmente, pendiente de revisión | Reconciliar identificadores, aprobar RNF09 y confirmar catálogo T05. |
+| PP | SP 2.7, establecer plan | Plan local de Fase 2 asigna 60 h, responsables y revisores; corte inicial cero avance | calidad/01_planificacion_psp_tsp/PLAN_FASE_2.md; TSP_Unidad_II.xlsx | El plan reconstruido excede la capacidad restante declarada: 12 h frente a 60 h; sin compromisos de cierre acreditados | Consolidar cronograma, dependencias, entregables y estimados por responsable. |
+| PMC | SP 1.1, monitorear parámetros | REGISTRO_PSP.md contiene tablas vacías; plan reporta AC/EV inicial cero | REGISTRO_PSP.md; PLAN_FASE_2.md, corte 20/12 | No se puede calcular desviación real | Registrar sesiones reales y aplicar seguimiento 0/100. |
 | PPQA | SP 1.2 y 2.1, evaluar productos y comunicar no conformidades | Revisiones asignadas en la guía, sin evidencia de cierre accesible | Guía T02–T10 | No se verifican actas ni resolución de no conformidades | Lista de chequeo, hallazgo, responsable, evidencia, aprobación real. |
-| VER | SP 1.3, criterios; SP 3.1, verificación | Backend sin runner funcional configurado; frontend tiene Vitest y prueba de creación de Ventas | `backend/package.json` (test termina con exit 1); `frontend/package.json`; `frontend/src/app/core/services/ventas.spec.ts` | No hay resultados de verificación ni cobertura comprobados | Ejecutar casos funcionales, mínimo 5 unitarias y 3 integración; guardar salida real. |
-| CM | SP 1.3 y 2.2, línea base y control de cambios | Git contiene main y unidad-1/version-2 con código diferente | SHAs de sección 1; comparación de ventasController y ventasModel | Etiquetado de v3 y relación cambio-defecto aún sin confirmar | Acordar línea base exacta y registrar cambio, revisión y commit por defecto. |
+| VER | SP 1.3, criterios; SP 3.1, verificación | Backend sin runner funcional configurado; frontend tiene Vitest y prueba de creación de Ventas | `backend/package.json` (test termina con exit 1); `frontend/package.json`; `frontend/src/app/core/services/ventas.spec.ts` | VERSION_2_UNIDAD_I.md reporta 25 pruebas aprobadas en 20 archivos y comprobaciones de ventas de Unidad I; no hay resultados nuevos T06/T08 ni cobertura comprobada | Ejecutar casos funcionales, mínimo 5 unitarias y 3 integración; guardar salida real. |
+| CM | SP 1.3 y 2.2, línea base y control de cambios | Git contiene main y unidad-1/version-2 con código diferente | SHAs de sección 1; comparación de ventasController y ventasModel | Plan fija v2 como línea base y propone unidad-2/version-3; no hay commit final v3 acreditado | Acordar línea base exacta y registrar cambio, revisión y commit por defecto. |
 | MA | SP 1.2 y 2.1, especificar y obtener mediciones | Sin reporte de métricas localizado en árboles revisados | Scripts y estructura de v2 | No hay cifras comparables verificadas | Definir alcance, unidad, fuente y comando; medir antes/después bajo mismas condiciones. |
 
 Las prácticas citadas son seleccionadas, no una evaluación exhaustiva de cada área. Ausencia en los árboles examinados no implica ausencia fuera del repositorio.
@@ -53,4 +53,26 @@ Acción: coordinar con Gersael y Platero una reproducción sobre la línea base 
 
 ## 6. Cierre
 
-Pendientes: material CMMI de clase, plan general y estado del proyecto, registros PSP/TSP, confirmación de línea base, revisión de Gersael. Estado de T02: preliminar, no cerrado.
+Pendientes: contrastar numeración de SP con modelo completo (el extracto de clase describe componentes pero no todas las prácticas), registrar sesiones humanas reales, revisión de Gersael y resultados Unidad II. Estado de T02: preliminar, no cerrado.
+
+## 7. Complemento de descomposición según práctica 1
+
+| Área | Categoría | Propósito y problema abordado | Importancia |
+|---|---|---|---|
+| REQM | Ingeniería | Gestionar requisitos y discrepancias; SDD e integral no siempre conservan IDs del SRS | Evita probar una función distinta de la solicitada |
+| PP | Gestión de proyectos | Estimar y acordar plan; capacidad restante limitada | Permite priorizar entregables y revisiones |
+| PMC | Gestión de proyectos | Vigilar desviaciones de esfuerzo y avance | Evita declarar completado trabajo sin revisión |
+| PPQA | Soporte | Evaluación objetiva de proceso/producto | Permite identificar y cerrar no conformidades |
+| VER | Ingeniería | Comprobar productos contra requisitos | Protege ventas, stock y permisos |
+| CM | Soporte | Identificar líneas base y controlar cambios | Permite reproducir resultados en v2 y v3 |
+| MA | Soporte | Alinear métricas a objetivos y recoger datos | Permite comparar sin mezclar mediciones históricas |
+
+GG2 (institucionalizar un proceso gestionado): aplicar prácticas de gestión a las siete áreas, no inferir logro. GP pertinentes, expresadas sin numeración donde el extracto no permite cotejar: política, planificación, recursos, responsabilidades, formación, control de productos, participación de interesados, seguimiento, evaluación objetiva y revisión con dirección/equipo. Evidencias propuestas: acuerdo de alcance y roles, cronograma, registros PSP, commits y revisiones reales, control de desviaciones y actas. GG3 (proceso definido) no se reclama como logrado; requeriría definición y uso de procesos organizacionales y experiencias recogidas.
+
+### Evidencias adicionales verificadas documentalmente
+- Plan Fase 2: 60 h-persona, reparto 19/22/19; criterio 0/100. No confundir horas de ejecución de una herramienta con esfuerzo humano.
+- VERSION_2_UNIDAD_I.md: seis tareas históricas y comprobaciones técnicas, incluidas transacciones simultáneas de tres unidades con stock tres y rollback de carrito de dos productos. Son antecedentes, no mediciones de Unidad II.
+- VERIFICACION_T01.md: informe local de lectura de dos bases con 16 tablas y 6 vistas cada una y dos respuestas HTTP 200; revisión personal y reinicio limpio pendientes.
+- Documento integral §5.3, D.11: 15 CP, 12 aprobados, 2 parciales (CP07, CP13), 1 no validado (CP06). No contar CP06 como fallo ejecutado. No se comprobó de nuevo ninguna ejecución.
+
+Estado: matriz actualizada con evidencia documental del RAR; revisión cruzada pendiente. Los códigos SP de la tabla son candidatos a cotejar con CMMI-DEV completo; no se declara cumplimiento formal.
