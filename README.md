@@ -160,5 +160,12 @@ postman.cmd collection run postman/UNAM-Calidad-Minimarket.postman_collection.js
 - **Capturas de cobertura v8 (Backend y Frontend):**
   - [documentacion/calidad/evidencia_v4/03_cobertura_backend_v4.png](documentacion/calidad/evidencia_v4/03_cobertura_backend_v4.png)
   - [documentacion/calidad/evidencia_v4/04_cobertura_frontend_v4.png](documentacion/calidad/evidencia_v4/04_cobertura_frontend_v4.png)
+- **Evidencia de defectos (`DEF-01` a `DEF-05`, antes y después):**
+  - [documentacion/calidad/evidencia_v4/defectos/](documentacion/calidad/evidencia_v4/defectos/) (`01_DEF01_ANTES_V2.png` a `10_DEF05_DESPUES_V4.png`)
+- **Evidencia comparativa de suites (V2, V3 y V4):**
+  - [documentacion/calidad/evidencia_v4/suites/](documentacion/calidad/evidencia_v4/suites/) (`11_SUITE_ORIGINAL_V2.png` a `14_SUITE_AMPLIADA_V4.png`)
+- **Evidencia funcional del sistema (V4):**
+  - [documentacion/calidad/evidencia_v4/sistema/15_V4_VENTA_BOLETA.png](documentacion/calidad/evidencia_v4/sistema/15_V4_VENTA_BOLETA.png)
+  - [documentacion/calidad/evidencia_v4/sistema/16_V4_ANAQUELES.png](documentacion/calidad/evidencia_v4/sistema/16_V4_ANAQUELES.png)
 - **Cuaderno TSP consolidado:**
   - [documentacion/calidad/TSP_Unidad_II.xlsx](documentacion/calidad/TSP_Unidad_II.xlsx)
