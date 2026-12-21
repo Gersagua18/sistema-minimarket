@@ -6,7 +6,7 @@ Desarrollado y evaluado en el curso **Calidad de Software — Unidad II** (Unive
 
 ---
 
-## Equipo (Sección A · Equipo 7)
+## Equipo (Grupo 6)
 
 | Integrante | Código | Rol TSP |
 | :--- | :---: | :--- |
