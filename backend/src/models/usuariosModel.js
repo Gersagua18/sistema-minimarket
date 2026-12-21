@@ -54,7 +54,7 @@ const ObtenerRolPorNombre=async(nombreRol)=>{
     );
 };
 
-const crearUsuario=async(id_rol,nombre,apellido,email,password_hash,telefono,avatar_url,activo)=>{
+const crearUsuario=async(id_rol,nombre,apellido,email,password_hash,telefono,avatar_url,_activo)=>{
     return await pool.query(
         `INSERT INTO usuarios (id_rol,nombre,apellido,email,password_hash,telefono,avatar_url,activo) 
         VALUES($1,$2,$3,$4,$5,$6,$7,TRUE)

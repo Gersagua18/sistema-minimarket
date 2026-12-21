@@ -1,17 +1,23 @@
 import { TestBed } from '@angular/core/testing';
-import { CanActivateFn } from '@angular/router';
-
-import { roleGuard } from './role-guard';
+import { Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
+import { roleGuard } from './role.guard';
 
 describe('roleGuard', () => {
-  const executeGuard: CanActivateFn = (...guardParameters) =>
-    TestBed.runInInjectionContext(() => roleGuard(...guardParameters));
+  function entrarEnAdministracion(rol: string) {
+    const usuario = { rol_nombre: 'Trabajador', rol_tienda: rol };
+    const auth = { currentUser: () => usuario };
+    TestBed.configureTestingModule({ providers: [{ provide: AuthService, useValue: auth }] });
+    const estado = TestBed.inject(Router).routerState.snapshot;
+    estado.root.data = { expectedRoles: ['Administrador'] };
+    return TestBed.runInInjectionContext(() => roleGuard(estado.root, estado));
+  }
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({});
+  it('reconoce al propietario de la tienda', () => {
+    expect(entrarEnAdministracion('Propietario')).toBe(true);
   });
 
-  it('should be created', () => {
-    expect(executeGuard).toBeTruthy();
+  it('redirige al cajero al panel de trabajador', () => {
+    expect(entrarEnAdministracion('Cajero')).toEqual(TestBed.inject(Router).parseUrl('/trabajador/dashboard'));
   });
 });

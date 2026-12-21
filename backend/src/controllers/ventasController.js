@@ -2,51 +2,76 @@ const pool=require('../config/database');
 const ventasModel=require('../models/ventasModel');
 const responder=require('../utils/response');
 
-const registrar=async(req,res,next)=>{
+const { ValidationError, ConflictError } = require('../utils/errors');
+
+function esEnteroPositivoValido(valor) {
+    return Number.isSafeInteger(valor) && valor > 0 && valor <= 2147483647;
+}
+
+function validarItemsVenta(items) {
+    if (!Array.isArray(items) || !items.length) {
+        throw new ValidationError('Se requieren productos para registrar la venta');
+    }
+    for (const item of items) {
+        if (!esEnteroPositivoValido(item?.id_producto) || !esEnteroPositivoValido(item?.cantidad)) {
+            throw new ValidationError('Producto o cantidad inválidos');
+        }
+    }
+}
+
+function calcularTotalesVenta(items, productos) {
+    const detalle = [];
+    let subtotalCentimos = 0;
+    for (const { id_producto, cantidad } of items) {
+        const { nombre, precio } = productos.get(id_producto);
+        const importe = Math.round(Number(precio) * 100) * cantidad;
+        subtotalCentimos += importe;
+        detalle.push({ id_producto, nombre, cantidad, precio_unitario: precio, subtotal: (importe / 100).toFixed(2) });
+    }
+    const impuesto = Math.round(subtotalCentimos * 18 / 100);
+    return {
+        detalle,
+        subtotal: (subtotalCentimos / 100).toFixed(2),
+        igv: (impuesto / 100).toFixed(2),
+        total: ((subtotalCentimos + impuesto) / 100).toFixed(2)
+    };
+}
+
+const registrar = async (req, res) => {
+    const { items, metodo_pago } = req.body || {};
+    validarItemsVenta(items);
+
+    const { idTienda } = req.params;
     const client = await pool.connect();
-    try{
+    let resultado;
+    try {
         await client.query('BEGIN');
-        const {items, metodo_pago}=req.body;
-        if(!items || !items.length) return responder.errorResponse(res,400,'Se requieren items');
-
-        const idTrabajador=req.usuario.id_usuario;
-        const idTienda=req.params.idTienda;
-
-        // Calcular totales
-        let subtotal=0;
-        for(const it of items){
-            subtotal += it.cantidad * it.precio_unitario;
-        }
-        const igv = subtotal * 0.18;
-        const total = subtotal + igv;
-
-        // Crear venta
-        const venta=await ventasModel.registrarVenta(client, idTrabajador, idTienda, total.toFixed(2), metodo_pago);
-        const idVenta=venta.rows[0].id_venta;
-
-        // Detalles y descontar stock
-        for(const it of items){
-            await ventasModel.registrarDetalle(client, idVenta, it.id_producto, it.cantidad, it.precio_unitario);
-            await ventasModel.descontarStock(client, it.id_producto, it.cantidad);
+        // Bloquear el inventario en el mismo orden aunque los carritos lleguen invertidos.
+        const ordenados = [...items].sort((a, b) => a.id_producto - b.id_producto);
+        const productos = new Map();
+        for (const item of ordenados) {
+            const producto = await ventasModel.descontarStock(client, idTienda, item);
+            if (!producto) {
+                throw new ConflictError('Stock insuficiente o producto no disponible');
+            }
+            productos.set(item.id_producto, producto);
         }
 
-        // Boleta
-        const boleta=await ventasModel.generarBoleta(client, idVenta, total.toFixed(2), igv.toFixed(2));
-
+        const { detalle, subtotal, igv, total } = calcularTotalesVenta(items, productos);
+        const { rows: [venta] } = await ventasModel.registrarVenta(client, req.usuario.id_usuario, idTienda, total, metodo_pago);
+        for (const linea of detalle) {
+            await ventasModel.registrarDetalle(client, venta.id_venta, linea);
+        }
+        const { rows: [boleta] } = await ventasModel.generarBoleta(client, venta.id_venta, total, igv);
+        resultado = { venta, boleta, detalle, subtotal, igv, total };
         await client.query('COMMIT');
-        return responder.successResponse(res,201,'Venta registrada',{
-            venta: venta.rows[0],
-            boleta: boleta.rows[0],
-            subtotal: subtotal.toFixed(2),
-            igv: igv.toFixed(2),
-            total: total.toFixed(2)
-        });
-    }catch(e){
+    } catch (error) {
         await client.query('ROLLBACK');
-        next(e);
-    }finally{
+        throw error;
+    } finally {
         client.release();
     }
+    return responder.successResponse(res, 201, 'Venta registrada', resultado);
 };
 
 const listar=async(req,res,next)=>{
@@ -59,7 +84,7 @@ const listar=async(req,res,next)=>{
 
 const detalle=async(req,res,next)=>{
     try{
-        const result=await ventasModel.obtenerDetalle(req.params.id);
+        const result=await ventasModel.obtenerDetalle(req.params.id, req.params.idTienda);
         return responder.successResponse(res,200,'Detalle de venta',result.rows);
     }catch(e){next(e);}
 };

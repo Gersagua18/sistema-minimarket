@@ -1,0 +1,105 @@
+﻿Running your collection...
+postman
+
+UNAM-Calidad-Minimarket
+
+Root 01. Health Check API (GET /)
+
+  GET http://127.0.0.1:3010/ [200 OK, 310 B, 29 ms]
+  Pass  Status HTTP es 200
+  Pass  Mensaje de API activa presente
+
+Root 02. Listar tiendas multitienda (GET /api/tiendas)
+
+  GET http://127.0.0.1:3010/api/tiendas [200 OK, 1.05 KB, 86 ms]
+  Pass  Status HTTP es 200
+  Pass  Contiene minimarket-central y minimarket-norte
+
+Root 03. Login Admin Tienda 1 (POST /api/auth/tienda/login)
+
+  POST http://127.0.0.1:3010/api/auth/tienda/login [200 OK, 1.16 KB, 138 ms]
+  Pass  Login Admin T1 devuelve 200
+  Pass  JWT no vacio y tienda correcta
+
+Root 04. Login Cajero Tienda 1 (POST /api/auth/tienda/login)
+
+  POST http://127.0.0.1:3010/api/auth/tienda/login [200 OK, 1.14 KB, 103 ms]
+  Pass  Login Cajero T1 devuelve 200
+  Pass  JWT de cajero generado y rol Cajero
+
+Root 05. Login Admin Tienda 2 (POST /api/auth/tienda/login)
+
+  POST http://127.0.0.1:3010/api/auth/tienda/login [200 OK, 1.15 KB, 103 ms]
+  Pass  Login Admin T2 devuelve 200
+  Pass  JWT de Tienda 2 generado
+
+Root 06. Catalogo Tienda 1 y verificacion CP06 / inactivo (GET /productos)
+
+  GET http://127.0.0.1:3010/api/tiendas/1/productos [200 OK, 3.45 KB, 14 ms]
+  Pass  Status HTTP es 200
+  Pass  Producto LAB-T1-CP06 tiene stock inicial 3
+  Pass  Producto inactivo LAB-T1-INA no aparece en catalogo publico
+
+Root 07. CP06-B: Venta superior al stock limite 4 (POST /ventas)
+
+  POST http://127.0.0.1:3010/api/tiendas/1/ventas [409 Conflict, 370 B, 13 ms]
+  Pass  Rechaza cantidad 4 con stock 3 (HTTP 409)
+  Pass  Mensaje informa stock insuficiente
+
+Root 08. CP06-C (OBS-01): Venta superior al stock limite 5 (POST /ventas)
+
+  POST http://127.0.0.1:3010/api/tiendas/1/ventas [409 Conflict, 370 B, 12 ms]
+  Pass  Rechaza cantidad 5 con stock 3 (HTTP 409)
+  Pass  Respuesta marcada como error de negocio
+
+Root 09. CP06-A: Venta igual al stock limite 3 (POST /ventas)
+
+  POST http://127.0.0.1:3010/api/tiendas/1/ventas [201 Created, 799 B, 25 ms]
+  Pass  Aprueba venta exacta de 3 unidades (HTTP 201)
+  Pass  Calcula total exacto 15.93 y emite boleta B001-
+
+Root 10. Seguridad Rol: Cajero bloqueado al crear producto (POST /productos)
+
+  POST http://127.0.0.1:3010/api/tiendas/1/productos [403 Forbidden, 381 B, 8 ms]
+  Pass  Cajero recibe HTTP 403 en ruta administrativa
+
+Root 11. Seguridad Multitienda DEF-02: Admin T1 bloqueado en usuarios T2
+
+  GET http://127.0.0.1:3010/api/tiendas/2/usuarios [403 Forbidden, 381 B, 7 ms]
+  Pass  Admin de Tienda 1 recibe HTTP 403 en /api/tiendas/2/usuarios
+
+Root 12. Seguridad Multitienda DEF-03: Admin T1 bloqueado en dashboard T2
+
+  GET http://127.0.0.1:3010/api/tiendas/2/dashboard/admin [403 Forbidden, 381 B, 7 ms]
+  Pass  Admin de Tienda 1 recibe HTTP 403 en /api/tiendas/2/dashboard/admin
+
+Root 13. Seguridad Sin Token: Ruta protegida /gestion devuelve 401
+
+  GET http://127.0.0.1:3010/api/tiendas/1/productos/gestion [401 Unauthorized, 361 B, 3 ms]
+  Pass  Sin token JWT devuelve HTTP 401
+Generating run report [html]...
+Saving run report [html]...
+Generating run report [json]...
+Saving run report [json]...
+Report created successfully! Saved to: C:\Users\USER\Documents\gersae\calidad\proyecto final\calidad\07_mejora_final_v4\reportes\v4_suite_ampliada\reporte_postman_v4.html
+Report created successfully! Saved to: C:\Users\USER\Documents\gersae\calidad\proyecto final\calidad\07_mejora_final_v4\reportes\v4_suite_ampliada\reporte_postman_v4.json
+
+----------------------------------------------------------------------
+|                         |            executed |             failed |
+--------------------------+---------------------+---------------------
+|              iterations |                   1 |                  0 |
+--------------------------+---------------------+---------------------
+|                requests |                  13 |                  0 |
+--------------------------+---------------------+---------------------
+|            test-scripts |                  13 |                  0 |
+--------------------------+---------------------+---------------------
+|      prerequest-scripts |                   0 |                  0 |
+--------------------------+---------------------+---------------------
+|              assertions |                  23 |                  0 |
+----------------------------------------------------------------------
+| total run duration: 1645 ms                                        |
+----------------------------------------------------------------------
+| total data received: 7.77 KB (approx)                              |
+----------------------------------------------------------------------
+| average response time: 42 ms [min: 3 ms, max: 138 ms, s.d.: 45 ms] |
+----------------------------------------------------------------------

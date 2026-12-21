@@ -127,7 +127,7 @@ export class PuntoDeVentaComponent implements OnInit {
   }
 
   procesarVenta() {
-    if (this.carrito.length === 0) return;
+    if (this.loading || this.carrito.length === 0) return;
     
     this.loading = true;
     const items = this.carrito.map(c => ({
@@ -145,7 +145,7 @@ export class PuntoDeVentaComponent implements OnInit {
       },
       error: (err: any) => {
         this.loading = false; this.cdr.detectChanges();
-        alert('Error al procesar venta: ' + err);
+        alert(err.error?.message || 'No se pudo registrar la venta');
       }
     });
   }
@@ -153,9 +153,7 @@ export class PuntoDeVentaComponent implements OnInit {
   limpiarCaja() {
     this.carrito = [];
     this.calcularTotales();
-    this.buscarProductos(); // Recargar stock actualizado
     this.searchTerm = '';
+    this.buscarProductos();
   }
 }
-
-

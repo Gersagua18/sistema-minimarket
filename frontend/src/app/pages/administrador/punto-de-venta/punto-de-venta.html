@@ -163,12 +163,12 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let item of carrito">
+          <tr *ngFor="let item of ventaExitosa?.detalle">
             <td class="text-start py-1">
-              <div>{{ item.cantidad_venta }}x {{ item.nombre }}</div>
+              <div>{{ item.cantidad }}x {{ item.nombre }}</div>
             </td>
             <td class="text-end py-1">
-              {{ (item.cantidad_venta * item.precio).toFixed(2) }}
+              {{ item.subtotal }}
             </td>
           </tr>
         </tbody>
@@ -202,4 +202,3 @@
     </div>
   </div>
 </ng-template>
-

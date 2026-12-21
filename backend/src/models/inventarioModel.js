@@ -6,11 +6,14 @@ const obtenerPorProducto=async(idProducto)=>{
     );
 };
 
-const restock=async(idProducto, cantidad)=>{
+const restock=async(idProducto, idTienda, cantidad)=>{
     return await pool.query(
-        `UPDATE inventario SET stock_actual=GREATEST(0, stock_actual + $1), fecha_actualizacion=NOW()
-         WHERE id_producto=$2 RETURNING *`,
-        [cantidad, idProducto]
+        `UPDATE inventario i
+         SET stock_actual=GREATEST(0, i.stock_actual + $1), fecha_actualizacion=NOW()
+         FROM productos p
+         WHERE i.id_producto=p.id_producto AND p.id_producto=$2 AND p.id_tienda=$3
+         RETURNING i.*`,
+        [cantidad, idProducto, idTienda]
     );
 };
 

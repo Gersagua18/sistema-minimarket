@@ -7,7 +7,7 @@ class ValidationError extends AppError{
         errorCode = 'VALIDATION_ERROR'
 
     ){
-        super(message,400,'ValidationError')
+        super(message,400,errorName,errorCode)
     }
 }
 

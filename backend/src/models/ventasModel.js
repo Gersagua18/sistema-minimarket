@@ -8,26 +8,31 @@ const registrarVenta=async(client, idTrabajador, idTienda, total, metodoPago)=>{
     );
 };
 
-const registrarDetalle=async(client, idVenta, idProducto, cantidad, precioUnitario)=>{
-    const subtotal = cantidad * precioUnitario;
-    return await client.query(
+const registrarDetalle = (client, idVenta, linea) => {
+    const { id_producto, cantidad, precio_unitario, subtotal } = linea;
+    return client.query(
         `INSERT INTO detalle_ventas (id_venta, id_producto, cantidad, precio_unitario, subtotal)
-         VALUES ($1,$2,$3,$4,$5) RETURNING *`,
-        [idVenta, idProducto, cantidad, precioUnitario, subtotal]
+         VALUES ($1,$2,$3,$4,$5)`,
+        [idVenta, id_producto, cantidad, precio_unitario, subtotal]
     );
 };
 
-const descontarStock=async(client, idProducto, cantidad)=>{
-    return await client.query(
-        `UPDATE inventario SET stock_actual=GREATEST(0, stock_actual - $1), fecha_actualizacion=NOW()
-         WHERE id_producto=$2 RETURNING *`,
-        [cantidad, idProducto]
+const descontarStock = async (client, idTienda, { id_producto, cantidad }) => {
+    const { rows } = await client.query(
+        `UPDATE inventario i
+         SET stock_actual = i.stock_actual - $1, fecha_actualizacion = NOW()
+         FROM productos p
+         WHERE i.id_producto = p.id_producto AND p.id_producto = $2
+           AND p.id_tienda = $3 AND p.estado AND i.stock_actual >= $1
+         RETURNING p.nombre, p.precio`,
+        [cantidad, id_producto, idTienda]
     );
+    return rows[0];
 };
 
 const generarBoleta=async(client, idVenta, total, impuesto)=>{
-    const numRes = await client.query(`SELECT COUNT(*)+1 AS num FROM boletas`);
-    const numero = `B001-${String(numRes.rows[0].num).padStart(6,'0')}`;
+    // La secuencia de ventas asigna un identificador único incluso entre cajas simultáneas.
+    const numero = 'B001-' + String(idVenta).padStart(6, '0');
     return await client.query(
         `INSERT INTO boletas (id_venta, numero, total, impuesto)
          VALUES ($1,$2,$3,$4) RETURNING *`,
@@ -50,13 +55,14 @@ const listarPorTienda=async(idTienda, limit=50, offset=0)=>{
     );
 };
 
-const obtenerDetalle=async(idVenta)=>{
+const obtenerDetalle=async(idVenta, idTienda)=>{
     return await pool.query(
         `SELECT dv.*, p.nombre AS producto_nombre, p.codigo AS producto_codigo
          FROM detalle_ventas dv
          JOIN productos p ON dv.id_producto=p.id_producto
-         WHERE dv.id_venta=$1`,
-        [idVenta]
+         JOIN ventas v ON v.id_venta=dv.id_venta
+         WHERE dv.id_venta=$1 AND v.id_tienda=$2`,
+        [idVenta, idTienda]
     );
 };
 
