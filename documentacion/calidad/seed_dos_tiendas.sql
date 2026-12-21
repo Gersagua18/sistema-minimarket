@@ -2,22 +2,41 @@
 -- SEMILLA SINTETICA DE LABORATORIO · DOS TIENDAS (FASE 3 / T01 - UNIDAD II)
 -- ============================================================================
 -- Ejecutar SOLO sobre bases de laboratorio (minimarket_calidad_base / test)
--- despues de restaurar documentacion/respaldo_bd y migracion_multitenant.sql.
+-- despues de aplicar documentacion/calidad/schema_multitienda_sin_datos.sql.
 -- Contrasena comun de laboratorio para cuentas @lab.mercalink.test: Calidad2026!
 -- ============================================================================
 
 BEGIN;
 
--- 1. Asegurar Tienda 1 (minimarket-central) y crear Tienda 2 (minimarket-norte)
+-- 0. Asegurar catalogo base de roles (instalacion limpia sin respaldo previo)
+INSERT INTO roles (id_rol, nombre, descripcion, estado)
+VALUES
+    (1, 'Administrador', 'Usuario con control total del sistema', TRUE),
+    (2, 'Trabajador',    'Usuario encargado de ventas, caja e inventario operativo', TRUE),
+    (3, 'Cliente',       'Usuario que consulta productos, precios, stock y ubicacion', TRUE)
+ON CONFLICT (nombre) DO NOTHING;
+
+SELECT setval('roles_id_rol_seq', (SELECT COALESCE(MAX(id_rol), 1) FROM roles));
+
+-- 1. Asegurar Tienda 1 (minimarket-central) y Tienda 2 (minimarket-norte)
 INSERT INTO tiendas (nombre, slug, direccion, telefono, descripcion, estado)
-VALUES (
-    'MiniMarket Norte',
-    'minimarket-norte',
-    'Av. Ejercito 450, Ilo',
-    '953000202',
-    'Segunda tienda sintetica para pruebas de aislamiento multitienda (Unidad II)',
-    TRUE
-)
+VALUES
+    (
+        'MiniMarket Central',
+        'minimarket-central',
+        'Av. Mariscal Castilla 320, Ilo',
+        '953000101',
+        'Tienda principal sintetica para pruebas de laboratorio (Unidad II)',
+        TRUE
+    ),
+    (
+        'MiniMarket Norte',
+        'minimarket-norte',
+        'Av. Ejercito 450, Ilo',
+        '953000202',
+        'Segunda tienda sintetica para pruebas de aislamiento multitienda (Unidad II)',
+        TRUE
+    )
 ON CONFLICT (slug) DO NOTHING;
 
 SELECT setval('tiendas_id_tienda_seq', (SELECT COALESCE(MAX(id_tienda), 1) FROM tiendas));

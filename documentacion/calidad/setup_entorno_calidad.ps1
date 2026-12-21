@@ -23,21 +23,26 @@ if (-not $env:PGPASSWORD) {
 }
 
 $repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..\..")
-$respaldo = Join-Path $repoRoot "documentacion\respaldo_bd"
-$migracion = Join-Path $repoRoot "documentacion\migracion_multitenant.sql"
+$esquema = Join-Path $repoRoot "documentacion\calidad\schema_multitienda_sin_datos.sql"
 $semilla = Join-Path $repoRoot "documentacion\calidad\seed_dos_tiendas.sql"
+
+if (-not (Test-Path $esquema)) {
+    throw "No se encontro el esquema limpio en: $esquema"
+}
+if (-not (Test-Path $semilla)) {
+    throw "No se encontro la semilla sintetica en: $semilla"
+}
 
 foreach ($db in $Databases) {
     if ($db -notlike "minimarket_calidad_*") {
         throw "Bloqueado por seguridad: solo se permite reiniciar bases con prefijo 'minimarket_calidad_'. Recibido: $db"
     }
 
-    Write-Output "=== Preparando base de laboratorio: $db ==="
+    Write-Output "=== Preparando base de laboratorio (esquema limpio + semilla sintetica): $db ==="
     & $PsqlPath -h $PgHost -p $PgPort -U $PgUser -d postgres -v ON_ERROR_STOP=1 -c "DROP DATABASE IF EXISTS $db;"
     & $PsqlPath -h $PgHost -p $PgPort -U $PgUser -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE $db ENCODING 'UTF8';"
 
-    & $PsqlPath -X -h $PgHost -p $PgPort -U $PgUser -d $db -v ON_ERROR_STOP=1 -f $respaldo | Out-Null
-    & $PsqlPath -X -h $PgHost -p $PgPort -U $PgUser -d $db -v ON_ERROR_STOP=1 -f $migracion | Out-Null
+    & $PsqlPath -X -h $PgHost -p $PgPort -U $PgUser -d $db -v ON_ERROR_STOP=1 -f $esquema | Out-Null
     & $PsqlPath -X -h $PgHost -p $PgPort -U $PgUser -d $db -v ON_ERROR_STOP=1 -f $semilla | Out-Null
 
     $grantSql = "GRANT ALL PRIVILEGES ON DATABASE $db TO $AppUser; GRANT ALL PRIVILEGES ON SCHEMA public TO $AppUser; GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO $AppUser; GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO $AppUser;"
