@@ -4,21 +4,45 @@ const responder=require('../utils/response');
 
 const { ValidationError, ConflictError } = require('../utils/errors');
 
-const registrar = async (req, res) => {
-    const { items, metodo_pago } = req.body || {};
+function esEnteroPositivoValido(valor) {
+    return Number.isSafeInteger(valor) && valor > 0 && valor <= 2147483647;
+}
+
+function validarItemsVenta(items) {
     if (!Array.isArray(items) || !items.length) {
         throw new ValidationError('Se requieren productos para registrar la venta');
     }
     for (const item of items) {
-        if (!Number.isSafeInteger(item?.id_producto) || item.id_producto <= 0 ||
-            !Number.isSafeInteger(item.cantidad) || item.cantidad <= 0 || item.cantidad > 2147483647) {
+        if (!esEnteroPositivoValido(item?.id_producto) || !esEnteroPositivoValido(item?.cantidad)) {
             throw new ValidationError('Producto o cantidad inválidos');
         }
     }
+}
+
+function calcularTotalesVenta(items, productos) {
+    const detalle = [];
+    let subtotalCentimos = 0;
+    for (const { id_producto, cantidad } of items) {
+        const { nombre, precio } = productos.get(id_producto);
+        const importe = Math.round(Number(precio) * 100) * cantidad;
+        subtotalCentimos += importe;
+        detalle.push({ id_producto, nombre, cantidad, precio_unitario: precio, subtotal: (importe / 100).toFixed(2) });
+    }
+    const impuesto = Math.round(subtotalCentimos * 18 / 100);
+    return {
+        detalle,
+        subtotal: (subtotalCentimos / 100).toFixed(2),
+        igv: (impuesto / 100).toFixed(2),
+        total: ((subtotalCentimos + impuesto) / 100).toFixed(2)
+    };
+}
+
+const registrar = async (req, res) => {
+    const { items, metodo_pago } = req.body || {};
+    validarItemsVenta(items);
 
     const { idTienda } = req.params;
     const client = await pool.connect();
-    const detalle = [];
     let resultado;
     try {
         await client.query('BEGIN');
@@ -33,18 +57,7 @@ const registrar = async (req, res) => {
             productos.set(item.id_producto, producto);
         }
 
-        let subtotalCentimos = 0;
-        for (const { id_producto, cantidad } of items) {
-            const { nombre, precio } = productos.get(id_producto);
-            const importe = Math.round(Number(precio) * 100) * cantidad;
-            subtotalCentimos += importe;
-            detalle.push({ id_producto, nombre, cantidad, precio_unitario: precio, subtotal: (importe / 100).toFixed(2) });
-        }
-
-        const impuesto = Math.round(subtotalCentimos * 18 / 100);
-        const subtotal = (subtotalCentimos / 100).toFixed(2);
-        const igv = (impuesto / 100).toFixed(2);
-        const total = ((subtotalCentimos + impuesto) / 100).toFixed(2);
+        const { detalle, subtotal, igv, total } = calcularTotalesVenta(items, productos);
         const { rows: [venta] } = await ventasModel.registrarVenta(client, req.usuario.id_usuario, idTienda, total, metodo_pago);
         for (const linea of detalle) {
             await ventasModel.registrarDetalle(client, venta.id_venta, linea);

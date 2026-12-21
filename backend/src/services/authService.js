@@ -136,12 +136,7 @@ const logout=async (accessToken) => {
     return resultado.rows[0];
 };
 
-const loginTienda=async({slug, email, password, ip_address, user_agent, dispositivo}) => {
-    if (!slug) throw new MissingFieldError('slug');
-    if (!email) throw new MissingFieldError('email');
-    if (!password) throw new MissingFieldError('password');
-
-    // 1. Obtener la tienda
+async function obtenerTiendaActiva(slug) {
     const tiendasModel = require('../models/tiendasModel');
     const tiendaRes = await tiendasModel.obtenerPorSlug(slug);
     if (tiendaRes.rows.length === 0) {
@@ -151,53 +146,55 @@ const loginTienda=async({slug, email, password, ip_address, user_agent, disposit
     if (!tienda.estado) {
         throw new UnauthorizedError('La tienda se encuentra inactiva');
     }
+    return tienda;
+}
 
-    // Email Virtual: Si el usuario ingresó un nombre simple sin '@', es un empleado de esta tienda
-    let finalEmail = email;
-    if (!email.includes('@')) {
-        const usernameLimpio = email.toLowerCase().replace(/[^a-z0-9]/g, '');
-        finalEmail = `${usernameLimpio}@t${tienda.id_tienda}.local`;
-    }
+function resolverEmailTienda(email, idTienda) {
+    if (email.includes('@')) return email;
+    const usernameLimpio = email.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return `${usernameLimpio}@t${idTienda}.local`;
+}
 
-
-    // 2. Obtener usuario (usando finalEmail)
+async function validarUsuarioYRelacionTienda(idTienda, finalEmail, password) {
     const resultado = await usuarioModel.obtenerUsuarioPorEmail(finalEmail);
-    if(resultado.rows.length===0){
+    if (resultado.rows.length === 0) {
         throw new UnauthorizedError('Credenciales incorrectas');
     }
     const usuario = resultado.rows[0];
-    if(!usuario.activo){
+    if (!usuario.activo) {
         throw new UnauthorizedError('Usuario inactivo');
     }
-
-    // 3. Validar password
     const passwordCorrecta = await bcrypt.compare(password, usuario.password_hash);
-    if(!passwordCorrecta){
+    if (!passwordCorrecta) {
         throw new UnauthorizedError('Credenciales incorrectas');
     }
-
-    // 4. Verificar que el usuario pertenece a esta tienda
     const db = require('../config/database');
     const relacionRes = await db.query(
         `SELECT rol_tienda, activo FROM tienda_usuario WHERE id_tienda=$1 AND id_usuario=$2`,
-        [tienda.id_tienda, usuario.id_usuario]
+        [idTienda, usuario.id_usuario]
     );
-
     if (relacionRes.rows.length === 0) {
         throw new UnauthorizedError('El usuario no tiene acceso a esta tienda');
     }
-    
-    const relacion = relacionRes.rows[0];
-    if (!relacion.activo) {
+    if (!relacionRes.rows[0].activo) {
         throw new UnauthorizedError('Tu acceso a esta tienda ha sido revocado');
     }
+    return { usuario, relacion: relacionRes.rows[0] };
+}
 
-    // Inyectar datos de la tienda al usuario para el JWT
+const loginTienda=async({slug, email, password, ip_address, user_agent, dispositivo}) => {
+    if (!slug) throw new MissingFieldError('slug');
+    if (!email) throw new MissingFieldError('email');
+    if (!password) throw new MissingFieldError('password');
+
+    const tienda = await obtenerTiendaActiva(slug);
+    const finalEmail = resolverEmailTienda(email, tienda.id_tienda);
+    const { usuario, relacion } = await validarUsuarioYRelacionTienda(tienda.id_tienda, finalEmail, password);
+
     usuario.id_tienda = tienda.id_tienda;
     usuario.rol_tienda = relacion.rol_tienda;
     usuario.tienda_slug = tienda.slug;
 
-    // Generar tokens
     const accessToken = generarToken(usuario);
     const refreshToken = crypto.randomBytes(64).toString('hex');
 
@@ -228,7 +225,6 @@ const loginTienda=async({slug, email, password, ip_address, user_agent, disposit
             telefono: usuario.telefono,
             avatar_url: usuario.avatar_url,
             activo: usuario.activo,
-            // Datos tienda
             id_tienda: tienda.id_tienda,
             rol_tienda: relacion.rol_tienda,
             tienda_slug: tienda.slug,
