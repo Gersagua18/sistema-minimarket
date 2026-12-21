@@ -1,36 +1,31 @@
 # T09 — Comparativa v2/v3 y cierre PSP/TSP
 
-## Línea base y alcance
-| Referencia | Uso |
-|---|---|
-| 64a15b5 (main) | V1 histórica: no usar como antes de Unidad II |
-| d664f1d | V2 funcional oficial |
-| [a080e45](https://github.com/Gersagua18/sistema-minimarket/commit/a080e4502325464b72571a1a46ea9dc3370a90df) | V2 instrumentada: entorno y suite; verificar equivalencia de negocio |
-| [beae9a5](https://github.com/Gersagua18/sistema-minimarket/commit/beae9a5d41e71d7abb0809d23c3fcdafef8cf9c8) | V3 candidata: correcciones y colección Postman |
+Fuente: T06, T08, T04, catálogo y reportes del ZIP ([evidencias](EVIDENCIAS_ZIP.md)). V2 lógica d664f1d, instrumentada a080e45; v3 fixes 18b977d y colección beae9a5. Mismo dataset y suite Vitest según equipo; no se ejecutó una corrida nueva. Excluir React histórico, dependencias, builds y reportes del alcance de producto.
 
-Comparar las mismas pruebas, fixtures, herramientas, versiones y módulos (backend/src y frontend/src/app por separado). Excluir documentacion/prototipo, dependencias, builds y tests del LOC de producto. La cobertura V8 configurada solo abarca backend/src/**/*.js; no presentarla como cobertura de toda la aplicación. Usar la colección de v3 también contra v2 instrumentada en una copia de laboratorio, sin alterar v2 funcional.
+| Indicador | V2 | V3 | Variación |
+|---|---:|---:|---:|
+| Unitarias backend | 6/6 | 6/6 | 0 pp |
+| Integración | 8/12 (66,67%) | 12/12 (100%) | +33,33 pp |
+| Backend total | 14/18 (77,78%) | 18/18 (100%) | +22,22 pp |
+| Frontend | 25/25 | 25/25 | 0 pp |
+| Total Vitest | 39/43 (90,70%) | 43/43 (100%) | +9,30 pp |
+| Defectos abiertos identificados (críticos/altos/medios) | 4 (2/1/1) | 0 | 4/4 cerrados |
+| Postman aserciones | N/E | 23/23 | No comparable |
+| Cobertura sentencias backend | 56,12% | 53,95% | −2,17 pp |
+| Cobertura ramas backend | 31,13% | 32,05% | +0,92 pp |
+| Cobertura funciones backend | 36,93% | 30,63% | −6,30 pp |
+| Cobertura líneas backend | 57,88% | 55,61% | −2,27 pp |
+| Ramas productosModel | 55,00% | 70,58% | +15,58 pp |
+| ESLint errores/advertencias | 0/9 | 0/9 | 0 |
+| Funciones McCabe >10 | 5 | 5 | 0 |
+| ISO 25010 (índice académico T04) | 3,025/5 (60,50%) | 4,350/5 (87,00%) | +26,50 pp |
+| RNF01 p95 agregado | N/E | 88,18 ms | No comparable |
 
-| Indicador | Fórmula/fuente | V2 | V3 | Estado |
-|---|---|---|---|---|
-| Pruebas unitarias diseñadas | Bloques it de suite backend | 6 (instrumentación) | 6 | Diseño, no ejecución |
-| Integración diseñada | Bloques it backend (11 IDs; PI-03 separado en dos) | 12 (instrumentación) | 12 | Diseño, no ejecución |
-| Solicitudes Postman diseñadas | items colección | Mismo catálogo a aplicar | 13 | Diseño |
-| Casos ejecutados / aprobados | Reporte por ID; aprobados/ejecutados ×100 | N/D | N/D | Sin logs |
-| Defectos confirmados / corregidos | IDs reproducidos y confirmados | N/D | N/D | Cuatro DEF declarados en commits, no equivale a cierre |
-| Densidad de defectos | Confirmados/KLOC | N/D | N/D | Falta LOC/defectos |
-| Cobertura líneas/ramas/funciones | V8 json-summary por mismo alcance | N/D | N/D | Sin resultados |
-| Complejidad ciclomática | Por función; media/máximo, misma herramienta | N/D | N/D | ESLint complexity >10 solo alerta; exportar medición para media/máximo |
-| Mantenibilidad | Hallazgos ESLint por regla, misma configuración; deuda con herramienta acordada si disponible | N/D | N/D | Sin salida; no afirmar índice SonarQube |
-| RNF01 latencia | p95 de endpoint de productos/stock por escenario y códigos HTTP esperados | N/D | N/D | Método parcial del ejecutor requiere ajuste |
-| DRE | Removidos/(removidos+escapes) ×100 | N/D | N/D | No hay observación producción |
+Postman CLI: 13 peticiones, 23 aserciones, 0 fallidas, duración 1615 ms, respuesta promedio 38,15 ms (4–143 ms), reporte JSON cotejado. El ejecutor local reportó 589 ms; son corridas distintas. RNF01: p50 2,72 ms, p95 88,18 ms, max 93,04 ms, cero 5xx; separar escenarios para acreditación más rigurosa. Build Angular reportado exitoso 11,281 s, bundle inicial 922,84 kB con advertencia de presupuesto 500 kB.
 
-## Protocolo de medición
-1. Restaurar base sintética aislada por cada corrida y guardar SHA, versión Node/PostgreSQL, variables no secretas, fecha, fixture y comando. Instalar dependencias con npm ci en backend y frontend; compilar frontend con npm run build.
-2. En backend: npm run test:unit; npm run test:integration; npm run test:coverage; npm run lint. Conservar salidas y código de salida, coverage/coverage-summary.json y HTML. En frontend, ejecutar npm test con modo no interactivo según configuración, conservar resultados por separado.
-3. Desde raíz, node postman/run_collection_check.cjs tras reinicio del fixture; separar y documentar la medición RNF01. Repetir con idénticas condiciones en v2 instrumentada y v3. Si un caso falla, conservar fallo, no descartarlo del denominador.
-4. Registrar cada defecto con caso, evidencia inicial, cambio, resultado de confirmación, regresión, responsable y revisor. La ausencia de log se reporta N/D, no cero.
+Complejidad McCabe: anaquelesController:18=19; tiendasModel:58=18; ventasController:7=16; authService:139=14; usuariosTiendaController:51=11. 5 advertencias de complejidad y 4 de variables no usadas; no hay índice de mantenibilidad SonarQube. Densidad de defectos requiere KLOC con regla común: N/D. DRE y densidad residual producción: N/D, sin despliegue/seguimiento. No convertir cero defectos observados en pruebas en cero escapes de producción.
+
+Cobertura global backend no alcanza 80%; módulos críticos no todos alcanzan el umbral de T04. La explicación del equipo para la baja global es el bloqueo temprano de accesos indebidos; razonable por diff, no se aisló causalidad cuantitativa. JSON v3 corrobora los cuatro porcentajes. No se recibió cobertura frontend ni JSON bruto v2. Índice ISO recalculado; ver observaciones en revisión T04.
 
 ## PSP/TSP
-Las seis hojas originales permanecen en el paquete externo del equipo. Corte inicial del plan: PV=58 h, AC=0 h declarado, EV=0 h acreditado; SPI=0, CPI=N/D. No son cifras actuales. Regla 0/100: acreditar horas presupuestadas exclusivamente al terminar y revisar. PSP: tiempo neto y varianza (real−estimado)/estimado ×100; si estimado=0, N/D. Carga PM=19 h de elaboración propia + 3 h de revisión ajena=22 h; las 26 h de T02/T03/T09/T10 incluyen 7 h de revisiones de compañeros. No registrar tiempo de herramienta como tiempo humano. Revisar con Platero y consolidar solo registros reales.
-
-Antecedente histórico Unidad I: 12 aprobados, 2 parciales, 1 no validado de 15; cumplimiento ponderado 86,67%. No comparar ese porcentaje como resultado de v2 de Unidad II. Estado T09: estructura completada; resultados y cuaderno actualizado pendientes de datos reales.
+El ZIP contiene registro PSP vacío y cuaderno original con seis hojas y corte inicial PV=58 h, AC=0, EV=0; no son avance actual. Plan 60 h, PM 22 h. Registrar los cuatro defectos únicos detectados en integración y confirmados removidos antes de v3; fase de inyección no determinada. No calcular yields de inyección desconocida. Aplicar regla 0/100 solo con entregables terminados y revisados; AC, CoQ, CPI y varianza real requieren tiempos humanos. Mantener N/D donde no se pueda medir. No firmar por otros. T09 comparativa consolidada; cierre del cuaderno y revisión de Platero pendientes de registros reales.

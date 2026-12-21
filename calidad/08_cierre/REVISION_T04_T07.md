@@ -1,29 +1,35 @@
-# T04 y T07 — Control de revisión cruzada (PM)
+# T04 y T07 — Revisión documental cruzada (PM)
 
-Corte v3: [beae9a5](https://github.com/Gersagua18/sistema-minimarket/commit/beae9a5d41e71d7abb0809d23c3fcdafef8cf9c8). Revisión documental/técnica asistida; no representa firma ni aprobación personal de Mayerling.
+Fuente: matriz T04, catálogo T05, T06, registro DEF y T08 del ZIP; [evidencias](EVIDENCIAS_ZIP.md). Evaluación asistida; no sustituye aprobación personal.
 
-## T04 — ISO 25010:2023
-| Criterio | Resultado de auditoría |
+## T04: control de criterios
+| Criterio | Resultado |
 |---|---|
-| Cuatro características y al menos ocho subcaracterísticas | Plan propone adecuación funcional, seguridad, fiabilidad, mantenibilidad; matriz aprobada de Platero no localizada en las ramas revisadas. |
-| Pesos = 100% | Pendiente de recibir matriz original. |
-| Umbrales previos a la medición y requisitos reescritos | Pendiente; no asignar pesos retroactivamente. |
-| Matriz de evaluación técnica | Pendiente de T04 y resultados. |
-| Trazabilidad | T03 incluye 25 requisitos y casos v3; conflicto RNF09 pendiente de acuerdo. |
+| 4 características | Conforme: adecuación funcional, seguridad, fiabilidad, mantenibilidad |
+| 8 subcaracterísticas | Conforme: dos por característica |
+| Pesos 100% | Conforme: 30 + 30 + 25 + 15 |
+| Umbrales fijados antes de medir | Declarado en T04 (20/12); no se cuenta con historial independiente de fecha |
+| Requisitos verificables | 7 grupos; RNF09 discrepante con SRS |
+| Cálculo índice | Recalculado: 3,025/5=60,50%; 4,350/5=87,00%; +26,50 pp |
 
-## T07 — Cambios y pruebas de confirmación
-| Defecto declarado por commit | Requisito | Evidencia de cambio | Caso de confirmación | Estado |
-|---|---|---|---|---|
-| DEF-01 Actualización parcial de producto | RF14 | [89e9cd0](https://github.com/Gersagua18/sistema-minimarket/commit/89e9cd0ed6471fe34de64f351ee013f15808a38c), COALESCE conserva campos omitidos | PI-08 | Cambio y prueba localizados; falta evidencia inicial/final y revisión humana |
-| DEF-02 Acceso usuarios entre tiendas/roles | RNF02 y RNF09 SRS | [18b977d](https://github.com/Gersagua18/sistema-minimarket/commit/18b977d9aa3ed5c704428ee027fbfe81879f175b), usuariosTiendaRoutes aplica administrar | PI-09 | Ídem |
-| DEF-03 Acceso dashboard/reportes | RNF02; RF11 parcial | 18b977d, dashboardRoutes aplica administrar/miembro | PI-10 | Ídem |
-| DEF-04 Acceso reposición | RNF02; RF09 parcial | 18b977d, inventarioRoutes aplica reponer/miembro | PI-11 | Ídem |
+| Característica | Peso | V2 (1–5) | V3 (1–5) |
+|---|---:|---:|---:|
+| Adecuación funcional | 30% | 3,50 | 4,50 |
+| Seguridad | 30% | 2,00 | 4,50 |
+| Fiabilidad | 25% | 4,00 | 4,50 |
+| Mantenibilidad | 15% | 2,50 | 3,50 |
+| Total | 100% | 3,025 | 4,350 |
 
-Los IDs DEF se toman de los mensajes de commit; la reproducción inicial, los logs de ejecución y la aceptación todavía deben vincularse. Tres defectos comparten un commit por bloque lógico de seguridad; no se inventan commits separados. CP06 no es DEF nuevo: v2 ya tiene descuento condicionado y rollback, y v3 contiene PI-03 A/B/C, PI-04 y PI-05. Conservar evidencia de v2 y v3 por separado.
+Observaciones: tolerancia a fallos pasa de 4 a 5 aunque PI-04/05 ya aprobaban en v2; justificar mejora diferencial o recalificar con QM. Capacidad de prueba compara v2 sin instrumentar y v3 instrumentada, aunque v2 medida ya tenía suite; precisar criterio. Si se mantuviera tolerancia a fallos en 4, índice v3=4,225 (84,50%); no sustituir unilateralmente nota oficial. En cobertura, ventasController queda 77,04% sentencias y 76,66% líneas (dato T06; T08 reporta 77,04% sentencias), por debajo de 80% de módulos críticos; no afirmar conformidad completa. No se dispone de cobertura frontend. RNF05 verifica restauración, no frecuencia de copias.
 
-## Hallazgos de reproducibilidad y cobertura
-- El setup PowerShell usa puerto 55432 por defecto mientras Docker expone 55433; indicar explícitamente el puerto del entorno elegido y verificar rol/grants. No usar bases productivas. Reset de fixtures antes de cada suite y antes de la colección Postman, que consume stock en CP06-A.
-- El ejecutor Postman informa p95 de una mezcla de 20 consultas de productos y cinco de tiendas; no aísla la concurrencia sobre productos/stock ni falla automáticamente si p95 supera 3 s (solo aserciones y errores 5xx). Medir cada escenario por separado, verificar códigos esperados y aplicar umbral acordado. La medición actual por sí sola no acredita RNF01.
-- PI-08 comprueba catálogo/reactivación pero conviene comparar explícitamente precio, nombre, categoría y ubicación antes/después para comprobar la conservación de campos omitidos.
-- En PU-05 la BD está simulada: verifica formato, no unicidad concurrente por sí sola.
-- Revisión T04 y T07: abierta, no aprobada. Adjuntar matriz T04, reporte inicial, reporte final, evidencia de revisión y resolución.
+## T07: confirmación de defectos
+| Defecto | Caso | V2 esperado/obtenido | Cambio | V3 reportado | Severidad |
+|---|---|---|---|---|---|
+| DEF-01 | PI-08 / RF14 | 200 / 500 | 89e9cd0, COALESCE | 200, reactivación aprobada | Media |
+| DEF-02 | PI-09 / RNF02 | 403 / 200 | 18b977d, administrar | 403 | Crítica |
+| DEF-03 | PI-10 / RNF02 | 403 / 200 | 18b977d, administrar/miembro | 403 | Alta |
+| DEF-04 | PI-11 / RNF02/RNF07 | 403 / 200 | 18b977d, reponer/miembro | 403 | Crítica |
+
+T06/T08 y catálogo informan 4/4 corregidos y confirmados; no hay defectos críticos/altos abiertos de los cuatro identificados. CP06 histórico no es defecto nuevo: v2 ya tenía protección y v2/v3 pasan 3/4/5 y concurrencia. Evidencia Postman corroborada en ZIP (23/23 aserciones). PI-08 aún merece comprobación explícita de campos omitidos; el código y la prueba demuestran reactivación, no comparación de todos los campos. El p95 agregado cumple el protocolo reportado, pero mezcla escenarios y el verificador no falla por exceder 3 s. No afirmar disponibilidad ni seguridad integral. Puerto 55432 local frente a 55433 Docker: configuraciones diferentes; documentar cuál se usa, no error por sí mismo.
+
+Conclusión de revisión documental: T04 y T07 tienen entregables y evidencia suficiente para consolidar resultados reportados, con observaciones no bloqueantes para el informe académico y condiciones pendientes para liberación. Revisión/aceptación humana por Mayerling, Gersael y Platero pendiente de registrar.
