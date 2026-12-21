@@ -5,7 +5,7 @@ const restock=async(req,res,next)=>{
     try{
         const {cantidad}=req.body;
         if(cantidad===undefined) return responder.errorResponse(res,400,'Cantidad requerida');
-        const result=await inventarioModel.restock(req.params.idProducto, cantidad);
+        const result=await inventarioModel.restock(req.params.idProducto, req.params.idTienda, cantidad);
         if(result.rows.length===0) return responder.errorResponse(res,404,'Producto no encontrado en inventario');
         // Registrar movimiento
         const tipo = cantidad > 0 ? 'Entrada' : 'Salida';
